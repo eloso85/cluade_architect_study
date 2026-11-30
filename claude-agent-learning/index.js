@@ -1,8 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { getProjectStatus, getProjectOwner } from "./tools/projectTools.js";
+// Agent
 import { executeToolRequests } from "./agent/executeTools.js";
-import { getUser, findUserByName } from "./tools/userTools.js";
 import { getReadyTasks } from "./agent/scheduler.js";
+// Tools 
+import { searchKnowledge } from "./tools/searchKnowledge.js"
+import { getProjectStatus, getProjectOwner } from "./tools/projectTools.js";
+import { getUser, findUserByName } from "./tools/userTools.js";
 import {
   getPostsForUser,
   getPostCountForUser,
@@ -140,6 +143,20 @@ const tools = [
       required: ["userId", "title", "body"],
     },
   },
+  {
+    name: "search_knowledge",
+    description: " Search local project documents for relevant information using a keyword or project name",
+    input_schema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "The keyword or project name to search for"
+        }
+      },
+      required: ["query"]
+    }
+  }
 ];
 
 // ============================================================
@@ -180,6 +197,11 @@ const toolHandlers = {
     idempotent: false,
     requiresApproval: true,
   },
+  search_knowledge: {
+    handler: ({ query }) => searchKnowledge(query),
+    operationType: "read"
+  }
+  
 };
 
 // ============================================================
@@ -190,7 +212,7 @@ const messages = [
   {
     role: "user",
     content:
-      "Find the user named Leanne Graham, retrieve their posts, and tell me how many posts they have.",
+      "Search the project documents for Project Atlas and explain why it is behind schedule.",
   },
 ];
 
