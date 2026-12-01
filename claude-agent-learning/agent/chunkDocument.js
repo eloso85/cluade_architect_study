@@ -1,4 +1,5 @@
-export function chunkDocumnet(content, chunkSize = 300){
+
+export function chunkDocument(content, chunkSize = 300) {
     const paragraphs = content.split(/\r?\n\s*\r?\n/);
 
     const chunks = [];
@@ -6,10 +7,10 @@ export function chunkDocumnet(content, chunkSize = 300){
 
     for (const paragraph of paragraphs) {
         const combined = currentChunk
-        ? `${currentChunk}\n\n${paragraph}`
-        : paragraph;
+            ? `${currentChunk}\n\n${paragraph}`
+            : paragraph;
 
-        if(combined.length > chunkSize && currentChunk) {
+        if (combined.length > chunkSize && currentChunk) {
             chunks.push(currentChunk);
             currentChunk = paragraph;
         } else {
@@ -18,8 +19,8 @@ export function chunkDocumnet(content, chunkSize = 300){
     }
 
     if (currentChunk) {
-        chunks.push(currentChunk)
+        chunks.push(currentChunk);
     }
 
-    return chunks
+    return chunks;
 }
