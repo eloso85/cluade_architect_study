@@ -239,7 +239,7 @@ while (true) {
   console.log(`\n--- Agent iteration ${iteration} ---\n`);
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 200,
     tools,
     messages,
