@@ -240,7 +240,7 @@ while (true) {
 
   const message = await client.messages.create({
     model: "claude-sonnet-5-5",
-    max_tokens: 200,
+    max_tokens: 2048,
     tools,
     messages,
   });
