@@ -1,7 +1,7 @@
 export function cosineSimilarity(vectorA, vectorB){
     if (
-        vectorA !== vectorB.length ||
-        vectorA === 0
+        vectorA.length !== vectorB.length ||
+        vectorA.length === 0
     ){
         throw new Error(
             "Vectors must not have the same non-zero length"
@@ -20,8 +20,8 @@ export function cosineSimilarity(vectorA, vectorB){
 
     }
 
-    magnitudeA = math.sqrt(magnitudeA)
-    magnitudeB = math.sqrt(magnitudeB)
+    magnitudeA = Math.sqrt(magnitudeA)
+    magnitudeB = Math.sqrt(magnitudeB)
 
     if (magnitudeA === 0 || magnitudeB === 0 ){
         throw new Error("Cannot compare zero vectors.")
