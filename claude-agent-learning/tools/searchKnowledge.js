@@ -4,10 +4,16 @@ import path from "node:path"
 import { chunkDocument } from "../agent/chunkDocument.js"
 import { rankChunks } from "../agent/rankChunks.js"
 
+import { embedText } from "../agent/embedText.js"
+import { embedChunk } from "../agent/embedChunk.js"
+import { cosineSimilarity } from "../agent/cosineSimilarity.js"
+
+
 
 const KNOWLEDGE_DIR = path.resolve('knowledge');
 
 export async function searchKnowledge(query){
+    const queryEmbedding = await embedText(query);
     const files = await readdir(KNOWLEDGE_DIR);
 
     const results = []
@@ -19,6 +25,17 @@ export async function searchKnowledge(query){
 
         const filePath = path.join(KNOWLEDGE_DIR, file);
         const content = await readFile(filePath, "utf-8");
+
+        const project = content.match(/^Project:\s*(.+)$/mi);
+        const status = content.match(/^Status:\s*(.+)$/mi);
+
+        const metadata = {
+            project: project?.[1]?.trim() ?? "Unknown",
+            status: status?.[1]?.trim() ?? "Unknown"
+
+        }
+
+        console.log("Extracted metadata:", metadata)
 
         const projectMatch = query.match(/\bproject\s+([a-z0-9-]+)\b/i);
 
@@ -61,10 +78,21 @@ export async function searchKnowledge(query){
                 item => item.index === index
             )
 
+            const chunkEmbedding = await embedChunk(
+                chunk.content,
+                metadata
+            )
+
+            const semanticScore = cosineSimilarity(
+                queryEmbedding,
+                chunkEmbedding
+            )
+
             results.push({
                     source:file,
                     chunkIndex: chunk.index,
                     score: chunk.score,
+                    semanticScore,
                     content:chunk.content
             })
             
