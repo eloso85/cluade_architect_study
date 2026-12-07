@@ -8,6 +8,8 @@ import { embedText } from "../agent/embedText.js"
 import { embedChunk } from "../agent/embedChunk.js"
 import { cosineSimilarity } from "../agent/cosineSimilarity.js"
 
+import { hybridRank } from "../agent/hybridRank.js"
+
 
 
 const KNOWLEDGE_DIR = path.resolve('knowledge');
@@ -99,7 +101,9 @@ export async function searchKnowledge(query){
         }
     }
 
-    results.sort((a,b) => b.score - a.score)
+    //results.sort((a,b) => b.score - a.score)
+    //results.sort((a,b) => b.semanticScore - a.semanticScore)
+    const rankedResults = hybridRank(results);
 
-    return results.slice(0,5)
+    return rankedResults.slice(0,5)
 }
