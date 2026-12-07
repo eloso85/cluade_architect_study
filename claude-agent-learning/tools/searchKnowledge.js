@@ -54,27 +54,9 @@ export async function searchKnowledge(query){
         const rankedChunks = rankChunks(query, chunks)
 
 
-        const matchingChunks = rankedChunks.filter(
-            chunk => chunk.score > 0
-        )
+        
 
-        const selectedIndexes = new Set();
-
-        for (const chunk of matchingChunks){
-
-            selectedIndexes.add(chunk.index);
-
-            for (let offset = 1; offset <= 2; offset++){
-                const nextIndex = chunk.index + offset;
-
-                if (nextIndex < chunks.length){
-                    selectedIndexes.add(nextIndex)
-                }
-            }
-
-        }
-
-        for (const index of selectedIndexes) {
+        for (let index = 0; index < chunks.length; index ++) {
 
             const chunk = rankedChunks.find(
                 item => item.index === index

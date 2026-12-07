@@ -1,6 +1,6 @@
 import { searchKnowledge } from "./tools/searchKnowledge.js";
 const results = await searchKnowledge(
-    "Why is Project Atlas behind schedule?"
+     "What problems happened while moving customer information?"
 );
 
 console.log(results)
