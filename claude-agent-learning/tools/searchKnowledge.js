@@ -5,7 +5,7 @@ import { chunkDocument } from "../agent/chunkDocument.js"
 import { rankChunks } from "../agent/rankChunks.js"
 
 import { embedText } from "../agent/embedText.js"
-import { getCachedEmbedding } from "../agent/embeddingCache.js"
+import { getPersistentEmbedding } from "../agent/persistentEmbeddingCache.js"
 import { cosineSimilarity } from "../agent/cosineSimilarity.js"
 
 import { hybridRank } from "../agent/hybridRank.js"
@@ -62,7 +62,7 @@ export async function searchKnowledge(query){
                 item => item.index === index
             )
 
-            const chunkEmbedding = await getCachedEmbedding(
+            const chunkEmbedding = await getPersistentEmbedding(
                 chunk.content,
                 metadata
             )
