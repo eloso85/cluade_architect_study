@@ -16,11 +16,17 @@ import {
 
 import { createInterface } from "node:readline/promises";
 
+//MCP
+import { connectMcp } from "./mcp/mcpConnection.js";
+
+
 // ============================================================
 // SETUP
 // ============================================================
 
 const client = new Anthropic();
+
+const mcpClient = await connectMcp();
 
 // ============================================================
 // TOOL DEFINITIONS
@@ -198,7 +204,19 @@ const toolHandlers = {
     requiresApproval: true,
   },
   search_knowledge: {
-    handler: ({ query }) => searchKnowledge(query),
+    handler: async ({query}) => {
+      const result = await mcpClient.callTool({
+        name: "search_knowledge",
+        arguments: {query}
+      });
+
+      if(result.isError) {
+        throw new Error(JSON. stringify(result.content))
+      }
+
+      return result.content
+
+    },
     operationType: "read"
   }
   
@@ -420,3 +438,5 @@ if (pendingApprovalRequests.length > 0) {
 
   console.log("Human Decision", decisison);
 }
+
+await mcpClient.close()
