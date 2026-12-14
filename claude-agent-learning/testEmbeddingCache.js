@@ -8,11 +8,11 @@ const metadata = {
     status: "Behind Schedule"
 };
 
-console.log("First request:");
+console.error("First request:");
 const first = await getCachedEmbedding(chunk, metadata);
 
-console.log("Second request:");
+console.error("Second request:");
 const second = await getCachedEmbedding(chunk, metadata);
 
-console.log("Dimensions:", first.length);
-console.log("Same embedding object:", first === second);
+console.error("Dimensions:", first.length);
+console.error("Same embedding object:", first === second);

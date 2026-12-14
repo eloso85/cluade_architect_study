@@ -212,7 +212,7 @@ const messages = [
   {
     role: "user",
     content:
-      "Search the project documents for Project Atlas and explain why it is behind schedule.",
+      "Why is Project Atlas behind schedule, and what is the recovery plan?",
   },
 ];
 

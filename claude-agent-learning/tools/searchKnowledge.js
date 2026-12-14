@@ -37,7 +37,7 @@ export async function searchKnowledge(query){
 
         }
 
-        console.log("Extracted metadata:", metadata)
+        console.error("Extracted metadata:", metadata)
 
         const projectMatch = query.match(/\bproject\s+([a-z0-9-]+)\b/i);
 
