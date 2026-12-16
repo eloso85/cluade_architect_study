@@ -52,11 +52,11 @@ export async function getPersistentEmbedding(chunk, metadata) {
     const filePath = getCacheFilePath(chunk, metadata)
 
     if (await fileExists(filePath)){
-        console.log("Disk Cache HIT");
+        console.error("Disk Cache HIT");
         return loadEmbedding(filePath)
     }
 
-    console.log("Disk Cache MISS");
+    console.error("Disk Cache MISS");
 
     const embeddig = await embedChunk(chunk, metadata);
 
