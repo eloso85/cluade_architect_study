@@ -226,6 +226,8 @@ const toolHandlers = {
 // CONVERSATION
 // ============================================================
 
+try {
+
 const messages = [
   {
     role: "user",
@@ -438,5 +440,9 @@ if (pendingApprovalRequests.length > 0) {
 
   console.log("Human Decision", decisison);
 }
+} finally {
+  console.log("Closing MCP connection...");
+  await mcpClient.close();
+  console.log("MCP connection closed.");
+}
 
-await mcpClient.close()
