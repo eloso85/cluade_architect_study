@@ -18,6 +18,7 @@ import { createInterface } from "node:readline/promises";
 
 //MCP
 import { connectMcp } from "./mcp/mcpConnection.js";
+import { registerMcpTools } from "./mcp/registerMcpTools.js";
 
 
 // ============================================================
@@ -148,20 +149,6 @@ const tools = [
       },
       required: ["userId", "title", "body"],
     },
-  },
-  {
-    name: "search_knowledge",
-    description: " Search local project documents for relevant information using a keyword or project name",
-    input_schema: {
-      type: "object",
-      properties: {
-        query: {
-          type: "string",
-          description: "The keyword or project name to search for"
-        }
-      },
-      required: ["query"]
-    }
   }
 ];
 
@@ -202,22 +189,6 @@ const toolHandlers = {
     operationType: "write",
     idempotent: false,
     requiresApproval: true,
-  },
-  search_knowledge: {
-    handler: async ({query}) => {
-      const result = await mcpClient.callTool({
-        name: "search_knowledge",
-        arguments: {query}
-      });
-
-      if(result.isError) {
-        throw new Error(JSON. stringify(result.content))
-      }
-
-      return result.content
-
-    },
-    operationType: "read"
   }
   
 };
@@ -227,6 +198,16 @@ const toolHandlers = {
 // ============================================================
 
 try {
+
+  const mcpRegistration = await registerMcpTools(
+    mcpClient,
+    tools.map(tool => tool.name)
+  );
+
+  tools.push(...mcpRegistration.tools)
+  Object.assign(toolHandlers, mcpRegistration.toolHandlers)
+
+  
 
 const messages = [
   {
