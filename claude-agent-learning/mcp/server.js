@@ -1,8 +1,13 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+import { 
+    McpServer,
+    ResourceTemplate
+
+} from "@modelcontextprotocol/sdk/server/mcp.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
-import { z } from "zod";
+import { mime, z } from "zod";
 import { searchKnowledge } from "../tools/searchKnowledge.js";
 
+import { readFile } from "node:fs/promises";
 
 //creates the mcp server
 const server = new McpServer({
@@ -48,6 +53,56 @@ server.registerTool(
                 {
                     type: "text",
                     text: JSON.stringify(results)
+                }
+            ]
+        }
+    }
+)
+
+// ============================================================
+// MCP RESOURCES
+// ============================================================
+
+const allowedProjects = new Set([
+    "atlas",
+    "nova",
+    "orion"
+])
+
+server.registerResource(
+    "project-document",
+    new ResourceTemplate("project://{projectName}",{
+        list: async ()=>({
+            resources: [...allowedProjects].map(projectName =>({
+                name: projectName,
+                uri: `project://${projectName}`,
+                mimeType: "text/plain"
+            }))
+        })
+    }),
+    {
+        description: "Complete Project Atlas Documentation",
+        mimeType: "text/plain"
+    },
+    async (uri, {projectName})=>{
+
+        if(!allowedProjects.has(projectName)){
+            throw new Error("Unknown or unauthorized project");
+        }
+
+        const content = await readFile(
+            new URL(
+                `../knowledge/project-${projectName}.txt`, 
+                import.meta.url
+            ),
+            "utf-8"
+        );
+        return {
+            contents:[
+                {
+                    uri: uri.href,
+                    mimeType: "text/plain",
+                    text: content
                 }
             ]
         }
