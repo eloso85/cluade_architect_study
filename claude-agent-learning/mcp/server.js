@@ -4,7 +4,7 @@ import {
 
 } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
-import { mime, z } from "zod";
+import { z } from "zod";
 import { searchKnowledge } from "../tools/searchKnowledge.js";
 
 import { readFile } from "node:fs/promises";
@@ -103,6 +103,45 @@ server.registerResource(
                     uri: uri.href,
                     mimeType: "text/plain",
                     text: content
+                }
+            ]
+        }
+    }
+)
+
+// ============================================================
+// MCP PROMPTS
+// ============================================================
+
+server.registerPrompt(
+    "project_status_report",
+    {
+        description: "Generate a standardized project status report",
+        argsSchema: {
+            projectName: z.string().trim().min(1)
+        }
+    },
+    async ({projectName}) =>{
+        return {
+            messages: [
+                {
+                    role: "user",
+                    content: {
+                        type: "text",
+                        text: `Generate a status report for Project ${projectName}.
+                        
+                        Use the available project knowledge base.
+
+Include the following sections:
+- Project name
+- Current status
+- Project owner
+- Known blockers
+- Recovery plan
+- Missing information
+
+Do not invent information that is unavailable.`
+                    }
                 }
             ]
         }

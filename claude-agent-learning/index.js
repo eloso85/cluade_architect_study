@@ -209,13 +209,17 @@ try {
 
   
 
-const messages = [
-  {
-    role: "user",
-    content:
-      "Why is Project Atlas behind schedule, and what is the recovery plan?",
-  },
-];
+const promptResponse = await mcpClient.getPrompt({
+  name: "project_status_report",
+  arguments: {
+    projectName: "Atlas"
+  }
+})
+
+const messages = promptResponse.messages.map(message =>({
+  role: message.role,
+  content: message.content.text
+}))
 
 // ============================================================
 // AGENT LOOP
@@ -251,7 +255,12 @@ while (true) {
 
   // Claude has finished answering.
   if (message.stop_reason === "end_turn") {
-    console.log(message.content[0].text);
+      for (const block of message.content){
+        if (block.type === "text"){
+          console.log(block.text)
+        }
+      }
+    
     break;
   }
 
